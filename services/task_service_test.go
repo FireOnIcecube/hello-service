@@ -678,6 +678,10 @@ func TestTaskServicePatchTaskOnlyTitle(t *testing.T) {
 		)
 	}
 
+	if fakeRepo.patchTitle == nil {
+		t.Fatal("預期 patchTitle 不為 nil")
+	}
+
 	if *fakeRepo.patchTitle != "買牛奶" {
 		t.Errorf("預期 patchTitle 為: %v , 實際為: %v",
 			"買牛奶",
@@ -747,12 +751,12 @@ func TestTaskServicePatchTaskOnlyCompleted(t *testing.T) {
 	fakeRepo := fakeTaskRepository{
 		patchResult: expectedResult,
 	}
-	services := NewTaskService(&fakeRepo)
+	service := NewTaskService(&fakeRepo)
 
 	ctx := context.Background()
 
 	// Act
-	task, err := services.PatchTask(ctx, spyTaskID, spyTask)
+	task, err := service.PatchTask(ctx, spyTaskID, spyTask)
 
 	// Assert
 	if fakeRepo.patchCalled != true {
@@ -776,6 +780,10 @@ func TestTaskServicePatchTaskOnlyCompleted(t *testing.T) {
 			nil,
 			fakeRepo.patchTitle,
 		)
+	}
+
+	if fakeRepo.patchCompleted == nil {
+		t.Fatal("預期 patchCompleted 不為 nil")
 	}
 
 	if *fakeRepo.patchCompleted != true {
@@ -839,12 +847,12 @@ func TestTaskServicePatchOnlyCompleteFalse(t *testing.T) {
 	fakeRepo := fakeTaskRepository{
 		patchResult: expectedResult,
 	}
-	services := NewTaskService(&fakeRepo)
+	service := NewTaskService(&fakeRepo)
 
 	ctx := context.Background()
 
 	// Act
-	task, err := services.PatchTask(ctx, spyTaskID, spyTask)
+	task, err := service.PatchTask(ctx, spyTaskID, spyTask)
 
 	// Assert
 	if fakeRepo.patchCalled != true {
@@ -868,6 +876,10 @@ func TestTaskServicePatchOnlyCompleteFalse(t *testing.T) {
 			nil,
 			fakeRepo.patchTitle,
 		)
+	}
+
+	if fakeRepo.patchCompleted == nil {
+		t.Fatal("預期 patchCompleted 不為 nil")
 	}
 
 	if *fakeRepo.patchCompleted != false {
@@ -948,7 +960,7 @@ func TestTaskServicePatchErrorTitleEmpty(t *testing.T) {
 	}
 }
 
-func TestTaskSerivcePatchErrorPositiveInteger(t *testing.T) {
+func TestTaskServicePatchErrorPositiveInteger(t *testing.T) {
 	// Arrange
 	spyTaskID := -10
 
@@ -1114,6 +1126,12 @@ func TestTaskServicePatchErrorRepository(t *testing.T) {
 	}
 
 	if !errors.Is(err, patchErr) {
+		t.Fatalf("預計回傳錯誤為: %v , 實際為: %v",
+			patchErr,
+			err)
+	}
+
+	if err != patchErr {
 		t.Fatalf("預計回傳錯誤為: %v , 實際為: %v",
 			patchErr,
 			err)
