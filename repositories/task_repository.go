@@ -3,7 +3,10 @@ package repositories
 import (
 	"context"
 	"errors"
+	"fmt"
+	"strings"
 
+	"example.com/hello-service/domain"
 	"example.com/hello-service/models"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -157,5 +160,65 @@ func (r *TaskRepository) Delete(ctx context.Context,
 	}
 
 	return nil
+
+}
+
+func (r *TaskRepository) Patch(ctx context.Context,
+	id int, title *string, completed *bool) (models.Task, error) {
+
+	var task models.Task
+
+	setClauses := make([]string, 0, 10)
+	args := make([]any, 0, 10)
+
+	// 使用的 sql 語法
+	var sqlStr string
+
+	if title != nil {
+
+		args = append(args, *title)
+		setClauses = append(setClauses, fmt.Sprintf("title = $%d", len(args)))
+	}
+
+	if completed != nil {
+		args = append(args, *completed)
+		setClauses = append(setClauses, fmt.Sprintf("completed = $%d", len(args)))
+
+	}
+
+	args = append(args, id)
+
+	// 沒有進行查詢則改為 select
+	if len(setClauses) > 0 {
+		setClausesStr := strings.Join(setClauses, ", ")
+
+		sqlStr = fmt.Sprintf(
+			"UPDATE tasks SET %s WHERE id = $%d RETURNING id, title, completed",
+			setClausesStr, len(args))
+	} else {
+		sqlStr = fmt.Sprintf(
+			"SELECT id, title, completed FROM tasks WHERE id = $%d", len(args),
+		)
+	}
+
+	err := r.dbPool.QueryRow(
+		ctx,
+		sqlStr,
+		args...,
+	).Scan(
+		&task.ID,
+		&task.Title,
+		&task.Completed,
+	)
+
+	if errors.Is(err, pgx.ErrNoRows) {
+		return models.Task{}, domain.ErrTaskNotFound
+	}
+
+	if err != nil {
+		return models.Task{}, err
+	}
+
+	return task, nil
 
 }
