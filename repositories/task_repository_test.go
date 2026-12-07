@@ -435,3 +435,109 @@ func TestTaskRepositoryCreate(t *testing.T) {
 	}
 
 }
+
+// Patch
+func TestTaskRepositoryPatch(t *testing.T) {
+
+	// Arrange
+	ctx, _, taskRepo := setupTestRepository(t)
+
+	_, err := taskRepo.Create(
+		ctx,
+		"initTitle",
+	)
+
+	if err != nil {
+		t.Fatalf(
+			"生成初始 task 時發生錯誤: %v",
+			err,
+		)
+	}
+
+	patchedTask := models.Task{
+		ID:        10,
+		Title:     "patchTitle",
+		Completed: true,
+	}
+
+	// Act
+	task, err := taskRepo.Patch(
+		ctx,
+		patchedTask.ID,
+		&patchedTask.Title,
+		&patchedTask.Completed,
+	)
+
+	// Assert
+
+	if err != nil {
+		t.Fatalf(
+			"Patch() 發生錯誤: %v",
+			err,
+		)
+	}
+
+	if task.ID != 10 {
+		t.Errorf(
+			"預期 ID == 10 ， 實際為 %d",
+			task.ID,
+		)
+	}
+
+	if task.Title != "patchTitle" {
+		t.Errorf(
+			"預期回傳為 task title: %v , 實際為: %v", "patchTitle", task.Title,
+		)
+	}
+
+	if task.Completed != true {
+		t.Errorf("預期回傳 task completed 為: %t , 實際為: %t ", true, task.Completed)
+	}
+}
+
+// Patch Completed nil
+// func TestTaskRepositoryPatchCompletedNil(t *testing.T) {
+
+// 	// Arrange
+// 	ctx, _, taskRepo := setupTestRepository(t)
+
+// 	initTask, err := taskRepo.Create(
+// 		ctx,
+// 		"initTitle",
+// 	)
+
+// 	if err != nil {
+// 		t.Fatalf(
+// 			"生成初始 task 時發生錯誤: %v",
+// 			err,
+// 		)
+// 	}
+
+// 	patchedTaskId := 1
+// 	patchedTaskTitle := "patchTitle"
+// 	var patchedCompleted *bool
+
+// 	// Act
+// 	task, err := taskRepo.Patch(
+// 		ctx,
+// 		patchedTaskId,
+// 		&patchedTaskTitle,
+// 		patchedCompleted,
+// 	)
+
+// 	// Assert
+// 	if err != nil {
+// 		t.Fatalf(
+// 			"Patch 發生錯誤: %v",
+// 			err,
+// 		)
+// 	}
+
+// 	if task.ID != 10 {
+// 		t.Errorf(
+// 			"預期 ID == 10，實際為 %d",
+// 			task.ID,
+// 		)
+// 	}
+
+// }
