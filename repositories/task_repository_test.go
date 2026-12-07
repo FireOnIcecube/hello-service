@@ -496,48 +496,61 @@ func TestTaskRepositoryPatch(t *testing.T) {
 }
 
 // Patch Completed nil
-// func TestTaskRepositoryPatchCompletedNil(t *testing.T) {
+func TestTaskRepositoryPatchCompletedNil(t *testing.T) {
 
-// 	// Arrange
-// 	ctx, _, taskRepo := setupTestRepository(t)
+	// Arrange
+	ctx, _, taskRepo := setupTestRepository(t)
 
-// 	initTask, err := taskRepo.Create(
-// 		ctx,
-// 		"initTitle",
-// 	)
+	initTask, err := taskRepo.Create(
+		ctx,
+		"initTitle",
+	)
 
-// 	if err != nil {
-// 		t.Fatalf(
-// 			"生成初始 task 時發生錯誤: %v",
-// 			err,
-// 		)
-// 	}
+	if err != nil {
+		t.Fatalf(
+			"生成初始 task 時發生錯誤: %v",
+			err,
+		)
+	}
 
-// 	patchedTaskId := 1
-// 	patchedTaskTitle := "patchTitle"
-// 	var patchedCompleted *bool
+	patchedTaskId := 1
+	patchedTaskTitle := "patchTitle"
+	var patchedCompleted *bool
 
-// 	// Act
-// 	task, err := taskRepo.Patch(
-// 		ctx,
-// 		patchedTaskId,
-// 		&patchedTaskTitle,
-// 		patchedCompleted,
-// 	)
+	// Act
+	task, err := taskRepo.Patch(
+		ctx,
+		patchedTaskId,
+		&patchedTaskTitle,
+		patchedCompleted,
+	)
 
-// 	// Assert
-// 	if err != nil {
-// 		t.Fatalf(
-// 			"Patch 發生錯誤: %v",
-// 			err,
-// 		)
-// 	}
+	// Assert
+	if err != nil {
+		t.Fatalf(
+			"Patch 發生錯誤: %v",
+			err,
+		)
+	}
 
-// 	if task.ID != 10 {
-// 		t.Errorf(
-// 			"預期 ID == 10，實際為 %d",
-// 			task.ID,
-// 		)
-// 	}
+	if task.ID != 10 {
+		t.Errorf(
+			"預期 ID == 10，實際為 %d",
+			task.ID,
+		)
+	}
 
-// }
+	if task.Title != "patchTitle" {
+		t.Errorf(
+			"預期 Title == %s ， 實際為 %s ", patchedTaskTitle, task.Title,
+		)
+	}
+
+	if task.Completed != initTask.Completed {
+		t.Errorf(
+			"預期 Completed == %t ， 實際為 %t ", initTask.Completed, task.Completed,
+		)
+
+	}
+
+}
